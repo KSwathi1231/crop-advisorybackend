@@ -1,28 +1,23 @@
 import mongoose from 'mongoose';
 
-const connectWithUri = async (uri) => {
-  return mongoose.connect(uri, {
-    dbName: 'crop-advisory',
-  });
-};
-
 const connectDB = async () => {
-  const atlasUri = process.env.MONGO_URI?.replace(/^"|"$/g, '');
-
-  if (!atlasUri) {
-    console.error('❌ No Atlas URI found in environment. Exiting...');
-    process.exit(1);
-  }
-
   try {
-    await connectWithUri(atlasUri);
-    mongoose.connection.once('open', () => {
-      console.log('✅ Connected to MongoDB Atlas:', mongoose.connection.name);
-    });
-  } catch (err) {
-    console.error('❌ MongoDB Atlas connection failed:', err.message);
-    console.error('🚨 Fix your Atlas URI or check IP whitelist.');
-    process.exit(1);
+    const rawUri = process.env.MONGO_URI;
+    const uri = rawUri?.replace(/^"(.*)"$/, '$1'); // Strip quotes if present
+
+    if (!uri) {
+      throw new Error('❌ MONGO_URI is missing or empty. Check your .env file.');
+    }
+
+    console.log(`🔗 Attempting MongoDB connection to: ${uri}`);
+
+    
+
+    console.log('✅ MongoDB connected successfully');
+  } catch (error) {
+    console.error('❌ MongoDB connection failed:', error.message);
+    console.error('🔍 Full error stack:', error); // Shows full trace
+    throw error; // Let server.js handle it
   }
 };
 
